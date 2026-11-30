@@ -38,8 +38,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'board', # 추가
-    'rest_framework',  # 추가
+    "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
+    "board",
 ]
 
 MIDDLEWARE = [
@@ -140,10 +141,11 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 
-    "ROTATE_REFRESH_TOKENS": False,
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+
     "AUTH_HEADER_TYPES": ("Bearer",),
 
-    # 추가
     "TOKEN_OBTAIN_SERIALIZER":
         "board.jwt_serializers.CustomTokenObtainPairSerializer",
 }
