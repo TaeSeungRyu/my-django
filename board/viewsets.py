@@ -7,12 +7,13 @@ from rest_framework.permissions import (
 
 from .models import Post
 from .serializers import PostSerializer
-
+from .permissions import PostPermission
 
 class PostViewSet(viewsets.ModelViewSet):
 
     queryset = Post.objects.all().order_by("-id")
     serializer_class = PostSerializer
+    permission_classes = [PostPermission]
 
     def get_permissions(self):
         print("my permission : ",self.action)
