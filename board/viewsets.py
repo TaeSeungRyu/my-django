@@ -8,12 +8,36 @@ from rest_framework.permissions import (
 from .models import Post
 from .serializers import PostSerializer
 from .permissions import PostPermission
+from .pagination import PostPagination
+from rest_framework.filters import (
+    SearchFilter,
+    OrderingFilter,
+)
+from django_filters.rest_framework import DjangoFilterBackend
 
 class PostViewSet(viewsets.ModelViewSet):
 
-    queryset = Post.objects.all().order_by("-id")
+    queryset = Post.objects.all() # OrderingFilter에 의해 불필요 .order_by("-id")
     serializer_class = PostSerializer
+    pagination_class = PostPagination
     permission_classes = [PostPermission]
+    filter_backends = [
+        DjangoFilterBackend,
+        SearchFilter,
+        OrderingFilter,
+    ]
+    search_fields = ["title", "content"]
+    filterset_fields = [
+        "author",
+        "view_count",
+    ]
+    ordering_fields = [
+        "id",
+        "title",
+        "created_at",
+        "view_count",
+    ]
+    ordering = ["-id"]    
 
     # def get_permissions(self):
     #     print("my permission : ",self.action)
@@ -58,3 +82,4 @@ class PostViewSet(viewsets.ModelViewSet):
 # 전체 수정	PUT	/api/board/viewset/posts/1/
 # 부분 수정	PATCH	/api/board/viewset/posts/1/
 # 삭제	DELETE	/api/board/viewset/posts/1/
+# GET /api/board/viewset/posts/?page=1&page_size=10&author=1&search=Django&ordering=-view_count
