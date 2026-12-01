@@ -15,23 +15,23 @@ class PostViewSet(viewsets.ModelViewSet):
     serializer_class = PostSerializer
     permission_classes = [PostPermission]
 
-    def get_permissions(self):
-        print("my permission : ",self.action)
+    # def get_permissions(self):
+    #     print("my permission : ",self.action)
 
-        # 전체 조회, 상세 조회
-        if self.action in ["list", "retrieve"]:
-            return [AllowAny()]
+    #     # 전체 조회, 상세 조회
+    #     if self.action in ["list", "retrieve"]:
+    #         return [AllowAny()]
 
-        # 등록, 전체 수정, 부분 수정
-        if self.action in ["create", "update", "partial_update"]:
-            return [IsAuthenticated()]
+    #     # 등록, 전체 수정, 부분 수정
+    #     if self.action in ["create", "update", "partial_update"]:
+    #         return [IsAuthenticated()]
 
-        # 삭제
-        if self.action == "destroy":
-            return [IsAdminUser()]
+    #     # 삭제
+    #     if self.action == "destroy":
+    #         return [IsAdminUser()]
 
-        # 그 외 요청
-        return [IsAuthenticated()]
+    #     # 그 외 요청
+    #     return [IsAuthenticated()]
 
     def list(self, request, *args, **kwargs):
 
@@ -39,10 +39,18 @@ class PostViewSet(viewsets.ModelViewSet):
         print(request.user.username)
 
         # JWT 내부 Claim
-        print(request.auth.get("username"))
-        print(request.auth.get("roles"))
+        if request.auth is not None:
+            print(request.auth.get("username"))
+            print(request.auth.get("roles"))
+
+        
 
         return super().list(request, *args, **kwargs)
+
+
+    def perform_create(self, serializer):
+
+        serializer.save(author=self.request.user)    
 # 기본 URL 생성 모습
 # 전체 조회	GET	/api/board/viewset/posts/
 # 상세 조회	GET	/api/board/viewset/posts/1/
