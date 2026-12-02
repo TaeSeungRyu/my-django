@@ -39,6 +39,97 @@ class PostViewSet(viewsets.ModelViewSet):
     ]
     ordering = ["-id"]    
 
+    def get_queryset(self):
+
+        queryset = super().get_queryset()
+
+        # 1. 기본 조건 검색 (WHERE)
+        # queryset = queryset.filter(view_count=100)
+
+        # 2. 비교 연산자
+        # queryset = queryset.filter(view_count__gt=100)   # 초과
+        # queryset = queryset.filter(view_count__gte=100)  # 이상
+        # queryset = queryset.filter(view_count__lt=100)   # 미만
+        # queryset = queryset.filter(view_count__lte=100)  # 이하
+
+        # 3. IN 조건
+        # queryset = queryset.filter(id__in=[1, 2, 3])
+
+        # 4. LIKE 검색
+        # queryset = queryset.filter(title__contains="Django")
+        # queryset = queryset.filter(title__icontains="django")
+
+        # 5. NULL 검색
+        # queryset = queryset.filter(author__isnull=True)
+
+        # 6. AND 조건
+        # queryset = queryset.filter(
+        #     title__contains="Django",
+        #     view_count__gte=100
+        # )
+
+        # 7. OR 조건 (Q 객체)
+        # queryset = queryset.filter(
+        #     Q(title__contains="Django") |
+        #     Q(view_count__gte=100)
+        # )
+
+        # 8. AND, OR 복합 조건
+        # queryset = queryset.filter(
+        #     (
+        #         Q(title__contains="Django") |
+        #         Q(title__contains="Python")
+        #     ) &
+        #     Q(view_count__gte=100)
+        # )
+
+        # 9. NOT 조건
+        # queryset = queryset.filter(~Q(view_count=0))
+
+        # 10. 조건 제외 (exclude)
+        # queryset = queryset.exclude(view_count=0)
+
+        # 11. 정방향 JOIN (Post -> User)
+        # 작성자 이름이 admin01인 게시글
+        # queryset = queryset.filter(
+        #     author__username="admin01"
+        # )
+
+        # 12. 역방향 JOIN (Post -> Comment)
+        # 댓글에 Python이 포함된 게시글
+        # distinct(): 중복 게시글 제거
+        # queryset = queryset.filter(
+        #     comments__content__contains="Python"
+        # ).distinct()
+
+        # 13. 다대다 JOIN (Post -> Tag)
+        # Post 모델에 tags 필드가 있어야 사용 가능
+        # queryset = queryset.filter(
+        #     tags__name="Django"
+        # ).distinct()
+
+        # 14. 객체별 집계 (annotate / GROUP BY)
+        # 게시글마다 댓글 개수를 계산
+        # comment_count라는 임시 속성이 생성됨
+        # queryset = queryset.annotate(
+        #     comment_count=Count("comments")
+        # )
+
+        # 15. 집계 결과를 이용한 검색 (HAVING)
+        # 댓글이 3개 이상인 게시글
+        # queryset = queryset.annotate(
+        #     comment_count=Count("comments")
+        # ).filter(comment_count__gte=3)
+
+        # 16. 정렬 (ORDER BY)
+        # queryset = queryset.order_by("-view_count")
+
+        # 17. 실제 생성된 SQL 확인
+        # print(queryset.query)
+
+        return queryset
+
+
     # def get_permissions(self):
     #     print("my permission : ",self.action)
 
