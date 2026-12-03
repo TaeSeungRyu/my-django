@@ -14,6 +14,9 @@ from rest_framework.filters import (
     OrderingFilter,
 )
 from django_filters.rest_framework import DjangoFilterBackend
+from django.db import transaction
+from django.db import IntegrityError
+from rest_framework.exceptions import ValidationError
 
 class PostViewSet(viewsets.ModelViewSet):
 
@@ -127,6 +130,51 @@ class PostViewSet(viewsets.ModelViewSet):
         # 17. 실제 생성된 SQL 확인
         # print(queryset.query)
 
+
+        # 20. 필요한 컬럼만 조회
+        # print(list(Post.objects.values("id", "title")))
+
+        # 21. Tuple 형태로 조회
+        # print(list(Post.objects.values_list("id", "title")))
+
+        # 22. 단일 컬럼 조회
+        # print(list(Post.objects.values_list("id", flat=True)))
+
+        # 23. GROUP BY
+        # result = Post.objects.values("author_id").annotate(
+        #     post_count=Count("id")
+        # )
+        # print(list(result))
+
+        # 24. HAVING
+        # result = Post.objects.values("author_id").annotate(
+        #     post_count=Count("id")
+        # ).filter(post_count__gte=5)
+        # print(list(result))
+
+        # 25. F 객체 (DB 컬럼 직접 연산)
+        # 주의: 실제 DB 데이터가 변경되는 코드
+        # 목록 조회 API에서는 실행하지 말 것
+        # Post.objects.filter(id=1).update(
+        #     view_count=F("view_count") + 1
+        # )
+
+        # 26. Raw SQL - 모델 객체 반환
+        # posts = Post.objects.raw(
+        #     "SELECT * FROM board_post WHERE view_count >= %s",
+        #     [100]
+        # )
+        # for post in posts:
+        #     print(post.title)
+
+        # 27. Raw SQL - 직접 DB 접근
+        # with connection.cursor() as cursor:
+        #     cursor.execute(
+        #         "SELECT id, title FROM board_post WHERE view_count >= %s",
+        #         [100]
+        #     )
+        #     print(cursor.fetchall())
+
         return queryset
 
 
@@ -163,9 +211,35 @@ class PostViewSet(viewsets.ModelViewSet):
         return super().list(request, *args, **kwargs)
 
 
+    # def perform_create(self, serializer):
+
+    #     serializer.save(author=self.request.user)    
+
+
     def perform_create(self, serializer):
 
-        serializer.save(author=self.request.user)    
+        try:
+
+            with transaction.atomic():
+
+                # 게시글 저장
+                post = serializer.save(
+                    author=self.request.user
+                )
+
+                # 추가 DB 작업이 필요한 경우
+                # 이 영역에서 함께 처리하면 됨
+
+                # 강제 롤백 테스트
+                # raise ValidationError("강제 오류 발생")
+
+        except IntegrityError as e:
+
+            print(e)
+
+            raise ValidationError(
+                "게시글 저장 중 오류가 발생했습니다."
+            )        
 # 기본 URL 생성 모습
 # 전체 조회	GET	/api/board/viewset/posts/
 # 상세 조회	GET	/api/board/viewset/posts/1/
